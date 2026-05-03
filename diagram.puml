@@ -1,0 +1,74 @@
+@startuml MovieRecommendationSystem
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor WhiteSmoke
+    BorderColor DarkSlateGray
+    ArrowColor DarkSlateGray
+    HeaderBackgroundColor SteelBlue
+    HeaderFontColor White
+}
+
+class movie {
+    # title : string
+    # genre : string
+    # IMDbRating : double
+    --
+    + movie(title, genre, IMDbRating)
+    + getTitle() : string
+    + getGenre() : string
+    + getIMDbRating() : double
+}
+
+class User {
+    # name : string
+    # choosenGenre : string
+    # chooseRating : double
+    --
+    + User(name, choosenGenre, chooseRating)
+    + User()
+    + getName() : string
+    + getChoosenGenre() : string
+    + getChooseRating() : double
+}
+
+class MovieDbs {
+    - movies : vector<movie>
+    --
+    + addMovie(m : movie) : void
+    + loadDefaults() : void
+    + getByGenre(genre : string) : vector<movie>
+    + getAllMovies() : vector<movie>
+}
+
+class RecommendationSystem {
+    - db : const MovieDbs&
+    --
+    + RecommendationSystem(db : MovieDbs)
+    + recommendForUser(user : User) : void
+    + recommendAboveRating(user : User, minRating : double) : void
+    + displayAllSortedByRating() : void
+}
+
+class main <<entrypoint>> {
+    + main() : int
+}
+
+MovieDbs "1" o-- "0..*" movie : stores >
+RecommendationSystem --> MovieDbs : uses (const ref) >
+RecommendationSystem --> User : reads >
+main --> MovieDbs : creates >
+main --> RecommendationSystem : creates >
+main --> User : creates >
+
+note right of RecommendationSystem
+  Filters movies by genre,
+  sorts by IMDb rating desc.
+end note
+
+note bottom of MovieDbs
+  loadDefaults() pre-loads
+  Comedy and Action movies.
+end note
+
+@enduml

@@ -1,0 +1,66 @@
+@startuml UseCaseDiagram
+
+skinparam usecase {
+    BackgroundColor WhiteSmoke
+    BorderColor DarkSlateGray
+    ArrowColor DarkSlateGray
+}
+skinparam actor {
+    BorderColor DarkSlateGray
+    BackgroundColor WhiteSmoke
+}
+
+title Use Case Diagram — Movie Recommendation System
+
+actor "User" as user
+actor "System\n(MovieDbs)" as sys
+
+rectangle "Movie Recommendation System" {
+
+    usecase "Enter Name"                    as UC1
+    usecase "Choose Preferred Genre"        as UC2
+    usecase "Set Minimum IMDb Rating"       as UC3
+    usecase "Get Recommendations by Genre" as UC4
+    usecase "Get Recommendations\nAbove Rating" as UC5
+    usecase "View All Movies\nSorted by Rating"  as UC6
+    usecase "Load Default Movies"           as UC7
+    usecase "Add Custom Movie"              as UC8
+    usecase "Filter Movies by Genre"        as UC9
+    usecase "Sort Movies by IMDb Rating"    as UC10
+}
+
+' User interactions
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+user --> UC5
+user --> UC6
+user --> UC8
+
+' System interactions
+sys  --> UC7
+sys  --> UC9
+sys  --> UC10
+
+' Include relationships
+UC4 ..> UC9  : <<include>>
+UC4 ..> UC10 : <<include>>
+UC5 ..> UC9  : <<include>>
+UC5 ..> UC10 : <<include>>
+UC6 ..> UC10 : <<include>>
+
+' Extend relationships
+UC5 ..> UC4  : <<extend>>\n(minRating > 0)
+
+note right of UC7
+  Automatically called
+  at program startup.
+end note
+
+note right of UC8
+  Optional — user can add
+  movies via addMovie().
+end note
+
+@enduml

@@ -1,0 +1,86 @@
+@startuml SequenceDiagram
+
+skinparam sequence {
+    ActorBorderColor DarkSlateGray
+    ActorBackgroundColor WhiteSmoke
+    ParticipantBorderColor DarkSlateGray
+    ParticipantBackgroundColor WhiteSmoke
+    ArrowColor DarkSlateGray
+    LifeLineBorderColor SteelBlue
+    BoxBackgroundColor AliceBlue
+}
+
+title Sequence Diagram — Movie Recommendation System
+
+actor       "User"                 as user
+participant "main()"               as main
+participant "MovieDbs"             as db
+participant "RecommendationSystem" as rec
+participant "User object"          as userObj
+
+== Initialization ==
+
+main  ->  db      : <<create>> MovieDbs db
+main  ->  db      : loadDefaults()
+activate db
+db    --> main    : movies vector populated
+deactivate db
+
+main  ->  rec     : <<create>> RecommendationSystem rec(db)
+activate rec
+
+== User Input ==
+
+main  ->  user    : "Enter your name:"
+user  --> main    : "Alice"
+
+main  ->  user    : "Enter preferred genre:"
+user  --> main    : "Action"
+
+main  ->  user    : "Enter minimum IMDb rating (0 for all):"
+user  --> main    : 8.0
+
+main  ->  userObj : <<create>> User user("Alice", "Action", 8.0)
+
+== Recommendation Logic ==
+
+alt minRating > 0.0
+
+    main  ->  rec     : recommendAboveRating(user, 8.0)
+    activate rec
+
+    rec   ->  db      : getByGenre("Action")
+    activate db
+    db    --> rec     : [The Dark Knight 9.0, Mad Max 8.1, John Wick 7.4]
+    deactivate db
+
+    rec   ->  rec     : filter movies where IMDb > 8.0
+    note right : Keeps: The Dark Knight (9.0)\n         Mad Max: Fury Road (8.1)
+
+    rec   ->  rec     : sort by IMDbRating descending
+    rec   --> main    : prints filtered & sorted results
+    deactivate rec
+
+else minRating == 0.0
+
+    main  ->  rec     : recommendForUser(user)
+    activate rec
+
+    rec   ->  db      : getByGenre("Action")
+    activate db
+    db    --> rec     : all Action movies
+    deactivate db
+
+    rec   ->  rec     : sort by IMDbRating descending
+    rec   --> main    : prints all genre results
+    deactivate rec
+
+end
+
+deactivate rec
+
+== Output ==
+
+main  ->  user    : displays recommended movies
+
+@enduml

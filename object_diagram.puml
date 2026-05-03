@@ -1,0 +1,84 @@
+@startuml MovieRecommendationObjectDiagram
+
+skinparam object {
+    BackgroundColor WhiteSmoke
+    BorderColor DarkSlateGray
+    ArrowColor DarkSlateGray
+    HeaderBackgroundColor SteelBlue
+    HeaderFontColor White
+}
+
+title Object Diagram — Movie Recommendation System (Runtime Snapshot)
+
+' ── User instance ───────────────────────────────────────
+object "user1 : User" as user1 {
+    name          = "Alice"
+    choosenGenre  = "Action"
+    chooseRating  = 8.0
+}
+
+' ── MovieDbs instance ───────────────────────────────────
+object "db : MovieDbs" as db {
+}
+
+' ── movie instances ─────────────────────────────────────
+object "m1 : movie" as m1 {
+    title       = "The Hangover"
+    genre       = "Comedy"
+    IMDbRating  = 7.7
+}
+
+object "m2 : movie" as m2 {
+    title       = "Superbad"
+    genre       = "Comedy"
+    IMDbRating  = 7.6
+}
+
+object "m3 : movie" as m3 {
+    title       = "Home Alone"
+    genre       = "Comedy"
+    IMDbRating  = 7.7
+}
+
+object "m4 : movie" as m4 {
+    title       = "The Dark Knight"
+    genre       = "Action"
+    IMDbRating  = 9.0
+}
+
+object "m5 : movie" as m5 {
+    title       = "Mad Max: Fury Road"
+    genre       = "Action"
+    IMDbRating  = 8.1
+}
+
+object "m6 : movie" as m6 {
+    title       = "John Wick"
+    genre       = "Action"
+    IMDbRating  = 7.4
+}
+
+' ── RecommendationSystem instance ───────────────────────
+object "rec : RecommendationSystem" as rec {
+}
+
+' ── Relationships ────────────────────────────────────────
+db --> m1 : stores
+db --> m2 : stores
+db --> m3 : stores
+db --> m4 : stores
+db --> m5 : stores
+db --> m6 : stores
+
+rec --> db   : uses (const ref)
+rec --> user1 : recommendAboveRating(user1, 8.0)
+
+note right of rec
+  Alice chose "Action" with
+  minRating = 8.0, so only:
+  • The Dark Knight (9.0)
+  • Mad Max: Fury Road (8.1)
+  are returned.
+end note
+
+@enduml
